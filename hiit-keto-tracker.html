@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIIT & Keto Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF3B30;
+            --secondary: #00D4AA;
+            --dark: #0A0E27;
+            --card-bg: #141829;
+            --text-light: #E8E8E8;
+            --text-muted: #8E8E93;
+            --accent-orange: #FF9500;
+            --accent-purple: #BF5AF2;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--dark);
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+        
+        /* Animated Background */
+        .background-effects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 20s infinite ease-in-out;
+        }
+        
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--primary);
+            top: -100px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+        
+        .orb-2 {
+            width: 300px;
+            height: 300px;
+            background: var(--secondary);
+            bottom: -50px;
+            right: -50px;
+            animation-delay: -7s;
+        }
+        
+        .orb-3 {
+            width: 250px;
+            height: 250px;
+            background: var(--accent-purple);
+            top: 50%;
+            right: 10%;
+            animation-delay: -14s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -30px) scale(1.1); }
+            50% { transform: translate(-20px, 20px) scale(0.9); }
+            75% { transform: translate(20px, 30px) scale(1.05); }
+        }
+        
+        /* Header */
+        header {
+            position: relative;
+            z-index: 10;
+            padding: 2rem 2rem 1rem;
+            text-align: center;
+        }
+        
+        h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 4.5rem;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            animation: slideDown 0.8s ease-out;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            animation: slideDown 0.8s ease-out 0.2s both;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Navigation Tabs */
+        .nav-tabs {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            padding: 2rem;
+            animation: fadeIn 0.8s ease-out 0.4s both;
+        }
+        
+        .tab-btn {
+            background: var(--card-bg);
+            border: 2px solid transparent;
+            color: var(--text-light);
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tab-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .tab-btn:hover::before {
+            left: 100%;
+        }
+        
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 59, 48, 0.3);
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--accent-orange));
+            border-color: var(--primary);
+            box-shadow: 0 10px 40px rgba(255, 59, 48, 0.4);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem 4rem;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeInUp 0.5s ease-out;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover::after {
+            transform: scaleX(1);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            border-color: rgba(255, 59, 48, 0.3);
+        }
+        
+        .card-header {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+            color: var(--secondary);
+        }
+        
+        /* HIIT Tracker */
+        .timer-display {
+            text-align: center;
+            margin: 2rem 0;
+        }
+        
+        .timer-circle {
+            width: 280px;
+            height: 280px;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--card-bg), #1a1f3a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5),
+                        0 10px 50px rgba(255, 59, 48, 0.2);
+        }
+        
+        .timer-circle::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+            z-index: -1;
+            opacity: 0.3;
+        }
+        
+        .timer-time {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 4.5rem;
+            letter-spacing: 3px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .timer-phase {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-top: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 600;
+        }
+        
+        .workout-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--accent-orange));
+            border: none;
+            color: white;
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 59, 48, 0.5);
+        }
+        
+        .btn-secondary {
+            background: var(--card-bg);
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--secondary);
+            color: var(--dark);
+            box-shadow: 0 15px 40px rgba(0, 212, 170, 0.4);
+        }
+        
+        .workout-settings {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .setting-group label {
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+        
+        .setting-group input,
+        .setting-group select {
+            background: #0d1020;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        .setting-group input:focus,
+        .setting-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 20px rgba(255, 59, 48, 0.3);
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #1a1f3a, var(--card-bg));
+            padding: 1.5rem;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: var(--primary);
+        }
+        
+        .stat-value {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.5rem;
+        }
+        
+        /* Meal Plan */
+        .meal-plan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .week-selector {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        
+        .week-btn {
+            background: var(--card-bg);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            padding: 0.8rem 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+        }
+        
+        .week-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+        
+        .week-display {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            color: var(--secondary);
+            padding: 0 1rem;
+        }
+        
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .day-card {
+            background: linear-gradient(135deg, #1a1f3a, var(--card-bg));
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .day-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--secondary);
+            box-shadow: 0 15px 50px rgba(0, 212, 170, 0.2);
+        }
+        
+        .day-name {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid rgba(0, 212, 170, 0.3);
+        }
+        
+        .meal {
+            margin-bottom: 1.5rem;
+        }
+        
+        .meal-type {
+            font-weight: 700;
+            color: var(--accent-orange);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .meal-name {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+        
+        .meal-macros {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .macro {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+        }
+        
+        .macro-value {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+        
+        /* Workout History */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .history-item {
+            background: linear-gradient(135deg, #1a1f3a, var(--card-bg));
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .history-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 10px 30px rgba(255, 59, 48, 0.2);
+        }
+        
+        .history-date {
+            font-weight: 600;
+            color: var(--secondary);
+        }
+        
+        .history-details {
+            color: var(--text-muted);
+            margin-top: 0.3rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 3rem;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+                padding: 1rem;
+            }
+            
+            .tab-btn {
+                width: 100%;
+            }
+            
+            .timer-circle {
+                width: 220px;
+                height: 220px;
+            }
+            
+            .timer-time {
+                font-size: 3.5rem;
+            }
+            
+            .workout-controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+        
+        /* Pulse animation for timer */
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5),
+                            0 10px 50px rgba(255, 59, 48, 0.2);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5),
+                            0 10px 60px rgba(255, 59, 48, 0.4);
+            }
+        }
+        
+        .timer-circle.active {
+            animation: pulse 1s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-effects">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <header>
+        <h1>HIIT & KETO</h1>
+        <div class="subtitle">Transform Your Body</div>
+    </header>
+
+    <nav class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('hiit')">HIIT Tracker</button>
+        <button class="tab-btn" onclick="switchTab('meals')">Meal Plan</button>
+        <button class="tab-btn" onclick="switchTab('history')">History</button>
+    </nav>
+
+    <div class="container">
+        <!-- HIIT Tracker Tab -->
+        <div id="hiit-tab" class="tab-content active">
+            <div class="card">
+                <div class="card-header">HIIT Timer</div>
+                
+                <div class="timer-display">
+                    <div class="timer-circle" id="timerCircle">
+                        <div class="timer-time" id="timerDisplay">00:00</div>
+                    </div>
+                    <div class="timer-phase" id="timerPhase">Ready to Start</div>
+                </div>
+                
+                <div class="workout-controls">
+                    <button class="btn" id="startBtn" onclick="startWorkout()">Start Workout</button>
+                    <button class="btn btn-secondary" id="pauseBtn" onclick="pauseWorkout()" style="display: none;">Pause</button>
+                    <button class="btn btn-secondary" id="resetBtn" onclick="resetWorkout()">Reset</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Workout Settings</div>
+                <div class="workout-settings">
+                    <div class="setting-group">
+                        <label>Work Time (seconds)</label>
+                        <input type="number" id="workTime" value="30" min="10" max="300">
+                    </div>
+                    <div class="setting-group">
+                        <label>Rest Time (seconds)</label>
+                        <input type="number" id="restTime" value="15" min="5" max="120">
+                    </div>
+                    <div class="setting-group">
+                        <label>Rounds</label>
+                        <input type="number" id="rounds" value="8" min="1" max="50">
+                    </div>
+                    <div class="setting-group">
+                        <label>Exercise Type</label>
+                        <select id="exerciseType">
+                            <option>Burpees</option>
+                            <option>Mountain Climbers</option>
+                            <option>Jump Squats</option>
+                            <option>High Knees</option>
+                            <option>Jumping Jacks</option>
+                            <option>Sprint</option>
+                            <option>Mixed Cardio</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Today's Stats</div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="workoutsToday">0</div>
+                        <div class="stat-label">Workouts</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="minutesToday">0</div>
+                        <div class="stat-label">Minutes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="caloriesEstimate">0</div>
+                        <div class="stat-label">Est. Calories</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalRounds">0</div>
+                        <div class="stat-label">Total Rounds</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Meal Plan Tab -->
+        <div id="meals-tab" class="tab-content">
+            <div class="card">
+                <div class="meal-plan-header">
+                    <div class="card-header">Keto Meal Plan</div>
+                    <div class="week-selector">
+                        <button class="week-btn" onclick="changeWeek(-1)">◄</button>
+                        <div class="week-display">Week <span id="currentWeek">1</span></div>
+                        <button class="week-btn" onclick="changeWeek(1)">►</button>
+                    </div>
+                </div>
+                
+                <div class="days-grid" id="mealPlanGrid">
+                    <!-- Meal plan will be generated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- History Tab -->
+        <div id="history-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">Workout History</div>
+                <div class="history-list" id="historyList">
+                    <div style="text-align: center; color: var(--text-muted); padding: 3rem;">
+                        No workouts completed yet. Start your first HIIT session!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // HIIT Timer Variables
+        let timerInterval;
+        let currentTime = 0;
+        let isRunning = false;
+        let isWorkPhase = true;
+        let currentRound = 1;
+        let totalSeconds = 0;
+        let workoutsCompleted = 0;
+
+        // Tab Switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(`${tab}-tab`).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // HIIT Timer Functions
+        function startWorkout() {
+            if (!isRunning) {
+                isRunning = true;
+                isWorkPhase = true;
+                currentRound = 1;
+                currentTime = parseInt(document.getElementById('workTime').value);
+                
+                document.getElementById('startBtn').style.display = 'none';
+                document.getElementById('pauseBtn').style.display = 'inline-block';
+                document.getElementById('timerCircle').classList.add('active');
+                
+                timerInterval = setInterval(updateTimer, 1000);
+                updateDisplay();
+            }
+        }
+
+        function pauseWorkout() {
+            isRunning = false;
+            clearInterval(timerInterval);
+            document.getElementById('pauseBtn').textContent = 'Resume';
+            document.getElementById('pauseBtn').onclick = resumeWorkout;
+            document.getElementById('timerCircle').classList.remove('active');
+        }
+
+        function resumeWorkout() {
+            isRunning = true;
+            timerInterval = setInterval(updateTimer, 1000);
+            document.getElementById('pauseBtn').textContent = 'Pause';
+            document.getElementById('pauseBtn').onclick = pauseWorkout;
+            document.getElementById('timerCircle').classList.add('active');
+        }
+
+        function resetWorkout() {
+            isRunning = false;
+            clearInterval(timerInterval);
+            currentTime = 0;
+            isWorkPhase = true;
+            currentRound = 1;
+            
+            document.getElementById('timerDisplay').textContent = '00:00';
+            document.getElementById('timerPhase').textContent = 'Ready to Start';
+            document.getElementById('startBtn').style.display = 'inline-block';
+            document.getElementById('pauseBtn').style.display = 'none';
+            document.getElementById('pauseBtn').textContent = 'Pause';
+            document.getElementById('pauseBtn').onclick = pauseWorkout;
+            document.getElementById('timerCircle').classList.remove('active');
+        }
+
+        function updateTimer() {
+            currentTime--;
+            totalSeconds++;
+            
+            if (currentTime < 0) {
+                if (isWorkPhase) {
+                    // Switch to rest
+                    isWorkPhase = false;
+                    currentTime = parseInt(document.getElementById('restTime').value);
+                } else {
+                    // Switch to work
+                    currentRound++;
+                    const maxRounds = parseInt(document.getElementById('rounds').value);
+                    
+                    if (currentRound > maxRounds) {
+                        // Workout complete
+                        completeWorkout();
+                        return;
+                    }
+                    
+                    isWorkPhase = true;
+                    currentTime = parseInt(document.getElementById('workTime').value);
+                }
+            }
+            
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const minutes = Math.floor(currentTime / 60);
+            const seconds = currentTime % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            
+            const maxRounds = parseInt(document.getElementById('rounds').value);
+            const exerciseType = document.getElementById('exerciseType').value;
+            const phase = isWorkPhase ? 'WORK' : 'REST';
+            document.getElementById('timerPhase').textContent = 
+                `${phase} - Round ${currentRound}/${maxRounds} - ${exerciseType}`;
+        }
+
+        function completeWorkout() {
+            resetWorkout();
+            workoutsCompleted++;
+            
+            // Update stats
+            const minutes = Math.floor(totalSeconds / 60);
+            const calories = Math.round(minutes * 12); // Rough estimate
+            const rounds = parseInt(document.getElementById('rounds').value);
+            
+            document.getElementById('workoutsToday').textContent = workoutsCompleted;
+            document.getElementById('minutesToday').textContent = minutes;
+            document.getElementById('caloriesEstimate').textContent = calories;
+            document.getElementById('totalRounds').textContent = rounds * workoutsCompleted;
+            
+            // Add to history
+            addToHistory(minutes, rounds, calories);
+            
+            totalSeconds = 0;
+            
+            alert('🔥 Workout Complete! Great job!');
+        }
+
+        function addToHistory(minutes, rounds, calories) {
+            const historyList = document.getElementById('historyList');
+            const exerciseType = document.getElementById('exerciseType').value;
+            const date = new Date().toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric', 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+            
+            if (historyList.querySelector('[style*="text-align: center"]')) {
+                historyList.innerHTML = '';
+            }
+            
+            const historyItem = document.createElement('div');
+            historyItem.className = 'history-item';
+            historyItem.innerHTML = `
+                <div>
+                    <div class="history-date">${date}</div>
+                    <div class="history-details">${exerciseType} - ${rounds} rounds - ${minutes} min</div>
+                </div>
+                <div class="stat-value" style="font-size: 1.5rem;">${calories} cal</div>
+            `;
+            
+            historyList.insertBefore(historyItem, historyList.firstChild);
+        }
+
+        // Meal Plan Data - 52 weeks of keto meals
+        const ketoMealPlan = {
+            days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+            meals: {
+                breakfast: [
+                    'Keto Avocado Eggs',
+                    'Bulletproof Coffee & Bacon',
+                    'Spinach & Feta Omelet',
+                    'Keto Pancakes with Butter',
+                    'Smoked Salmon & Cream Cheese',
+                    'Chia Seed Pudding',
+                    'Keto Breakfast Bowl'
+                ],
+                lunch: [
+                    'Grilled Chicken Caesar Salad',
+                    'Zucchini Noodles with Pesto',
+                    'Tuna Avocado Boats',
+                    'Cauliflower Rice Bowl',
+                    'Keto Burger Lettuce Wraps',
+                    'Cobb Salad',
+                    'Shrimp & Asparagus Stir-fry'
+                ],
+                dinner: [
+                    'Ribeye Steak & Broccoli',
+                    'Keto Salmon with Lemon Butter',
+                    'Chicken Thighs & Brussels Sprouts',
+                    'Pork Chops & Cauliflower Mash',
+                    'Lamb Chops & Green Beans',
+                    'Keto Pizza with Almond Crust',
+                    'Beef & Vegetable Stir-fry'
+                ],
+                snack: [
+                    'Macadamia Nuts',
+                    'Keto Fat Bombs',
+                    'Cheese & Olives',
+                    'Celery & Almond Butter',
+                    'Beef Jerky',
+                    'Keto Protein Shake',
+                    'Hard-boiled Eggs'
+                ]
+            }
+        };
+
+        let currentWeek = 1;
+
+        function generateMealPlan(week) {
+            const grid = document.getElementById('mealPlanGrid');
+            grid.innerHTML = '';
+            
+            ketoMealPlan.days.forEach((day, index) => {
+                const dayCard = document.createElement('div');
+                dayCard.className = 'day-card';
+                
+                // Rotate through meals based on week and day
+                const breakfastIndex = (week + index) % ketoMealPlan.meals.breakfast.length;
+                const lunchIndex = (week + index + 1) % ketoMealPlan.meals.lunch.length;
+                const dinnerIndex = (week + index + 2) % ketoMealPlan.meals.dinner.length;
+                const snackIndex = (week + index + 3) % ketoMealPlan.meals.snack.length;
+                
+                dayCard.innerHTML = `
+                    <div class="day-name">${day}</div>
+                    
+                    <div class="meal">
+                        <div class="meal-type">🌅 Breakfast</div>
+                        <div class="meal-name">${ketoMealPlan.meals.breakfast[breakfastIndex]}</div>
+                        <div class="meal-macros">
+                            <span class="macro">P: <span class="macro-value">25g</span></span>
+                            <span class="macro">F: <span class="macro-value">35g</span></span>
+                            <span class="macro">C: <span class="macro-value">5g</span></span>
+                        </div>
+                    </div>
+                    
+                    <div class="meal">
+                        <div class="meal-type">🌤️ Lunch</div>
+                        <div class="meal-name">${ketoMealPlan.meals.lunch[lunchIndex]}</div>
+                        <div class="meal-macros">
+                            <span class="macro">P: <span class="macro-value">30g</span></span>
+                            <span class="macro">F: <span class="macro-value">28g</span></span>
+                            <span class="macro">C: <span class="macro-value">8g</span></span>
+                        </div>
+                    </div>
+                    
+                    <div class="meal">
+                        <div class="meal-type">🌙 Dinner</div>
+                        <div class="meal-name">${ketoMealPlan.meals.dinner[dinnerIndex]}</div>
+                        <div class="meal-macros">
+                            <span class="macro">P: <span class="macro-value">35g</span></span>
+                            <span class="macro">F: <span class="macro-value">40g</span></span>
+                            <span class="macro">C: <span class="macro-value">6g</span></span>
+                        </div>
+                    </div>
+                    
+                    <div class="meal">
+                        <div class="meal-type">🥜 Snack</div>
+                        <div class="meal-name">${ketoMealPlan.meals.snack[snackIndex]}</div>
+                        <div class="meal-macros">
+                            <span class="macro">P: <span class="macro-value">8g</span></span>
+                            <span class="macro">F: <span class="macro-value">22g</span></span>
+                            <span class="macro">C: <span class="macro-value">3g</span></span>
+                        </div>
+                    </div>
+                `;
+                
+                grid.appendChild(dayCard);
+            });
+        }
+
+        function changeWeek(direction) {
+            currentWeek += direction;
+            if (currentWeek < 1) currentWeek = 52;
+            if (currentWeek > 52) currentWeek = 1;
+            
+            document.getElementById('currentWeek').textContent = currentWeek;
+            generateMealPlan(currentWeek);
+        }
+
+        // Initialize
+        generateMealPlan(1);
+    </script>
+</body>
+</html>
